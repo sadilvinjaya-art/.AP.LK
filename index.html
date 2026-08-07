@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AP.LK - Physics Portal</title>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Chart.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f2f4f7;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      color: #111;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background-color: #fafdff;
+      min-height: 100vh;
+      box-shadow: 0 0 15px rgba(0,0,0,0.08);
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 90px; /* Space for bottom floating navbar */
+    }
+
+    /* Page Views */
+    .page-view {
+      display: none;
+      padding: 20px 18px;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 100vh;
+    }
+
+    .page-view.active {
+      display: flex;
+    }
+
+    /* Header Nav Bar */
+    .header-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding-top: 8px;
+      z-index: 10;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 20px;
+      color: #000;
+    }
+
+    .brand-logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .blue-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: #0084ff;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .hamburger-icon {
+      font-size: 22px;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .bell-icon {
+      font-size: 20px;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: #e2e8f0;
+      color: #475569;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    /* Landing Page Specifics */
+    .landing-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      gap: 16px;
+      padding: 10px 0 20px 0;
+      flex-grow: 1;
+    }
+
+    /* Top Banner Container */
+    .top-hero-img-container {
+      width: 100%;
+      max-height: 280px;
+      overflow: hidden;
+      border-radius: 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .top-hero-img {
+      width: 100%;
+      height: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .hero-title {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #000;
+    }
+
+    .hero-title .highlight-physics {
+      color: #c026d3; /* Vibrant magenta/purple */
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      color: #666;
+      font-weight: 400;
+      margin-top: 4px;
+      margin-bottom: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .btn-dashboard {
+      background-color: #007bff;
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 25px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 123, 255, 0.35);
+      transition: transform 0.2s;
+    }
+
+    .btn-dashboard:active {
+      transform: scale(0.96);
+    }
+
+    .btn-contact {
+      background-color: #fff;
+      color: #333;
+      border: 1px solid #d1d5db;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Bottom Split Container to divide the space equally */
+    .bottom-hero-split {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      margin-top: auto;
+    }
+
+    .bottom-split-img {
+      width: 50%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    /* Dashboard Page Specifics */
+    .card-container {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-header-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .student-name-header {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: capitalize;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 320px; /* Explicit height guarantees all 11 Y-axis labels fit without shrinking */
+      padding-top: 8px;
+      position: relative;
+    }
+
+    /* Marks Table Styling */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 12px;
+    }
+
+    .marks-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .marks-table th, .marks-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .marks-table th {
+      color: #64748b;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .marks-table tr.highlighted-row {
+      background-color: #fef9c3 !important;
+      font-weight: 700;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      background-color: #dcfce7;
+      color: #15803d;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* Notice Card Styling */
+    .notice-card-header {
+      color: #f59e0b;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .notice-item {
+      background-color: #f1f5f9;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #334155;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .notice-dot {
+      color: #f97316;
+      font-size: 10px;
+      margin-top: 4px;
+    }
+
+    /* Floating Bottom Dock Navigation */
+    .bottom-dock {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    .dock-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.92);
+    }
+
+    .dock-home { background-color: #00a2ff; }
+    .dock-book { background-color: #10b981; }
+    .dock-bell { background-color: #f59e0b; }
+    .dock-menu { background-color: #6366f1; }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- PAGE 1: LANDING PAGE -->
+    <div id="landing-page" class="page-view active">
+      <div class="header-nav">
+        <div class="brand-logo">
+          <div class="brand-logo-icon">4</div>
+          <span>AP.LK</span>
+        </div>
+        <div class="nav-actions">
+          <div class="blue-circle-btn" onclick="openPage('dashboard-page')">
+            <i class="fa-solid fa-arrow-right"></i>
+          </div>
+          <i class="fa-solid fa-bars hamburger-icon"></i>
+        </div>
+      </div>
+
+      <div class="landing-hero">
+        <!-- Top Full Banner Image -->
+        <div class="top-hero-img-container">
+          <img src="https://i.imgur.com/zy10KvU.png" class="top-hero-img" alt="Hero Illustration" />
+        </div>
+
+        <h1 class="hero-title">
+          ජීවිතයට <span class="highlight-physics">Physics</span><br/>
+          Anuradha Perera
+        </h1>
+        <p class="hero-subtitle">Advanced Level Physics Education Platform</p>
+        
+        <div class="btn-group">
+          <button class="btn-dashboard" onclick="openPage('dashboard-page')">Dashboard</button>
+          <button class="btn-contact">
+            <i class="fa-regular fa-envelope"></i> Contact us
+          </button>
+        </div>
+
+        <!-- Equally Divided Bottom Blank Space: Left & Right Images -->
+        <div class="bottom-hero-split">
+          <img src="https://i.imgur.com/vIA6SD0.jpeg" class="bottom-split-img" alt="Bottom Left Banner" />
+          <img src="https://i.imgur.com/2lOk4fq.jpeg" class="bottom-split-img" alt="Bottom Right Banner" />
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: DASHBOARD PAGE WITH CHART AND TABLE -->
+    <div id="dashboard-page" class="page-view">
+      <div class="header-nav">
+        <div class="brand-logo" onclick="openPage('landing-page')" style="cursor: pointer;">
+          <div class="brand-logo-icon">4</div>
+          <span>AP.LK</span>
+        </div>
+        <div class="nav-actions">
+          <i class="fa-regular fa-bell bell-icon"></i>
+          <div class="avatar-circle">SV</div>
+        </div>
+      </div>
+
+      <!-- Paper Marks Analysis Section -->
+      <div class="card-container">
+        <div class="card-header-group">
+          <div class="student-name-header">Sadil Vinjaya</div>
+          <div class="card-title">Paper Marks Analyze</div>
+        </div>
+        
+        <!-- Interactive Chart -->
+        <div class="chart-box">
+          <canvas id="marksChart"></canvas>
+        </div>
+
+        <!-- Table Columns -->
+        <div class="table-container">
+          <table class="marks-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Paper Name</th>
+                <th>Marks</th>
+                <th>Grade</th>
+              </tr>
+            </thead>
+            <tbody id="table-body">
+              <tr id="row-0">
+                <td>2026 July 01 week</td>
+                <td>Guess paper 01</td>
+                <td>30</td>
+                <td><span class="grade-badge">S</span></td>
+              </tr>
+              <tr id="row-1">
+                <td>2026 July 02 week</td>
+                <td>Guess paper 02</td>
+                <td>22</td>
+                <td><span class="grade-badge">S</span></td>
+              </tr>
+              <tr id="row-2">
+                <td>2026 July 03 week</td>
+                <td>Guess paper 03</td>
+                <td>24</td>
+                <td><span class="grade-badge">S</span></td>
+              </tr>
+              <tr id="row-3">
+                <td>2026 July 04 week</td>
+                <td>Guess paper 4</td>
+                <td>26</td>
+                <td><span class="grade-badge">S</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Notices Card Section -->
+      <div class="card-container">
+        <div class="notice-card-header">Notices</div>
+        <div class="notice-item">
+          <span class="notice-dot">●</span>
+          <div>2026 ජූලි මාසය සඳහා පන්ති ගාස්තු ගෙවීම.</div>
+        </div>
+        <div class="notice-item">
+          <span class="notice-dot">●</span>
+          <div>Online මගින් සම්බන්ධ වන ඕනෑම පන්තියක්...</div>
+        </div>
+      </div>
+
+      <!-- Floating Bottom Dock Navigation -->
+      <div class="bottom-dock">
+        <div class="dock-btn dock-home" onclick="openPage('landing-page')">
+          <i class="fa-solid fa-house"></i>
+        </div>
+        <div class="dock-btn dock-book">
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <div class="dock-btn dock-bell">
+          <i class="fa-solid fa-bell"></i>
+        </div>
+        <div class="dock-btn dock-menu">
+          <i class="fa-solid fa-bars"></i>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let chartInstance = null;
+
+    function openPage(pageId) {
+      document.querySelectorAll('.page-view').forEach(page => {
+        page.classList.remove('active');
+      });
+
+      document.getElementById(pageId).classList.add('active');
+
+      if (pageId === 'dashboard-page') {
+        renderClassicChart();
+      }
+    }
+
+    function clearRowHighlights() {
+      document.querySelectorAll('.marks-table tr').forEach(row => {
+        row.classList.remove('highlighted-row');
+      });
+    }
+
+    function renderClassicChart() {
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      const ctx = document.getElementById('marksChart').getContext('2d');
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Guess paper 01', 'Guess paper 02', 'Guess paper 03', 'Guess paper 4'],
+          datasets: [
+            {
+              label: 'Marks',
+              data: [30, 22, 24, 26],
+              borderColor: '#4682B4',
+              backgroundColor: 'transparent',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#4682B4',
+              pointRadius: 6,
+              pointHoverRadius: 9,
+              tension: 0
+            },
+            {
+              label: 'MCQ',
+              data: [14, 13, 14, 11],
+              borderColor: '#f97316',
+              backgroundColor: 'transparent',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#f97316',
+              pointRadius: 6,
+              pointHoverRadius: 9,
+              tension: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false, /* Allows height: 320px to display all vertical steps clearly */
+          onClick: (event, elements) => {
+            clearRowHighlights();
+            if (elements.length > 0) {
+              const index = elements[0].index;
+              const selectedRow = document.getElementById(`row-${index}`);
+              if (selectedRow) {
+                selectedRow.classList.add('highlighted-row');
+                selectedRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              }
+            }
+          },
+          onHover: (event, elements) => {
+            clearRowHighlights();
+            if (elements.length > 0) {
+              const index = elements[0].index;
+              const selectedRow = document.getElementById(`row-${index}`);
+              if (selectedRow) {
+                selectedRow.classList.add('highlighted-row');
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: { boxWidth: 16 }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return ' ' + context.dataset.label + ': ' + context.raw + ' marks';
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#333333', font: { size: 10 } }
+            },
+            y: {
+              title: {
+                display: true,
+                text: 'Marks',
+                color: '#333333',
+                font: { size: 12, weight: 'bold' }
+              },
+              min: 0,
+              max: 100,
+              ticks: {
+                stepSize: 10,
+                autoSkip: false, /* Forces Chart.js to render EVERY tick mark: 0, 10, 20, 30... 100 */
+                color: '#333333',
+                font: { size: 10 }
+              },
+              grid: { color: '#e2e8f0' }
+            }
+          }
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
